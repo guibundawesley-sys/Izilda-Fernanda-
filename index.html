@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora · Izilda Fernanda</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f8e8f5 0%, #ede0f7 40%, #dce8f8 100%);
+      font-family: 'DM Sans', sans-serif;
+      overflow: hidden;
+    }
+
+    /* Decorative blobs */
+    body::before {
+      content: '';
+      position: fixed;
+      width: 420px; height: 420px;
+      background: radial-gradient(circle, #e8b4e8aa 0%, transparent 70%);
+      top: -100px; left: -100px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      width: 350px; height: 350px;
+      background: radial-gradient(circle, #b4c8f0aa 0%, transparent 70%);
+      bottom: -80px; right: -80px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 18px;
+      z-index: 1;
+    }
+    .brand h1 {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.5rem;
+      color: #7a4fa3;
+      letter-spacing: 0.02em;
+    }
+    .brand p {
+      font-size: 0.72rem;
+      color: #b49ac8;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .calc-card {
+      background: rgba(255,255,255,0.55);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.75);
+      border-radius: 28px;
+      padding: 24px 22px 22px;
+      width: 320px;
+      box-shadow:
+        0 8px 32px rgba(150, 100, 200, 0.18),
+        0 2px 8px rgba(150, 100, 200, 0.10),
+        inset 0 1px 0 rgba(255,255,255,0.8);
+      z-index: 1;
+    }
+
+    /* Display */
+    .display {
+      background: rgba(255,255,255,0.65);
+      border-radius: 16px;
+      padding: 14px 18px 12px;
+      margin-bottom: 18px;
+      text-align: right;
+      border: 1px solid rgba(180,150,220,0.25);
+      min-height: 78px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .display .expr {
+      font-size: 0.78rem;
+      color: #b49ac8;
+      min-height: 18px;
+      word-break: break-all;
+      letter-spacing: 0.03em;
+    }
+    .display .result {
+      font-size: 2.2rem;
+      font-weight: 600;
+      color: #5a3580;
+      letter-spacing: -0.02em;
+      word-break: break-all;
+      line-height: 1.15;
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    /* Buttons */
+    button {
+      position: relative;
+      overflow: hidden;
+      border: none;
+      border-radius: 14px;
+      padding: 0;
+      height: 60px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      outline: none;
+    }
+    button:active { transform: scale(0.94); }
+
+    /* Number buttons */
+    .btn-num {
+      background: rgba(255,255,255,0.8);
+      color: #4a2c6e;
+      box-shadow: 0 2px 8px rgba(130,90,180,0.12), inset 0 1px 0 rgba(255,255,255,0.9);
+    }
+    .btn-num:hover {
+      background: rgba(255,255,255,0.95);
+      box-shadow: 0 4px 14px rgba(130,90,180,0.2);
+    }
+
+    /* Operator buttons */
+    .btn-op {
+      background: linear-gradient(145deg, #d4a8f0, #b87de0);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(160,100,220,0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+    .btn-op:hover {
+      background: linear-gradient(145deg, #dbb6f5, #c28de8);
+      box-shadow: 0 5px 16px rgba(160,100,220,0.45);
+    }
+
+    /* Equals button */
+    .btn-eq {
+      background: linear-gradient(145deg, #a56fd4, #7a40b8);
+      color: #fff;
+      font-size: 1.3rem;
+      box-shadow: 0 4px 14px rgba(120,60,180,0.45), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    .btn-eq:hover {
+      background: linear-gradient(145deg, #b580e0, #8a50c8);
+      box-shadow: 0 6px 20px rgba(120,60,180,0.55);
+    }
+
+    /* Clear / Del */
+    .btn-clear {
+      background: linear-gradient(145deg, #f0c4e8, #e898d4);
+      color: #6e2060;
+      box-shadow: 0 3px 10px rgba(220,120,200,0.3), inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    .btn-clear:hover {
+      background: linear-gradient(145deg, #f5d0f0, #f0a8e0);
+    }
+
+    .btn-del {
+      background: linear-gradient(145deg, #fce4d8, #f8c4a8);
+      color: #7a3a20;
+      box-shadow: 0 3px 10px rgba(220,160,120,0.25), inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    .btn-del:hover {
+      background: linear-gradient(145deg, #fdeee6, #fad0b8);
+    }
+
+    /* Zero spans 2 cols */
+    .span2 { grid-column: span 2; }
+
+    /* Ripple effect */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      animation: ripple-anim 0.5s linear;
+      background: rgba(255,255,255,0.45);
+      pointer-events: none;
+    }
+    @keyframes ripple-anim {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    .footer {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.65rem;
+      color: #c4a8d8;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="brand">
+    <h1>Izilda Fernanda</h1>
+    <p>Calculadora</p>
+  </div>
+
+  <div class="calc-card">
+    <div class="display">
+      <div class="expr" id="expr"></div>
+      <div class="result" id="result">0</div>
+    </div>
+
+    <div class="grid">
+      <!-- Row 1 -->
+      <button class="btn-clear" onclick="clearAll()">C</button>
+      <button class="btn-num" onclick="inputOp('(')">(</button>
+      <button class="btn-num" onclick="inputOp(')')">)</button>
+      <button class="btn-del" onclick="deleteLast()">⌫</button>
+
+      <!-- Row 2 -->
+      <button class="btn-num" onclick="inputNum('7')">7</button>
+      <button class="btn-num" onclick="inputNum('8')">8</button>
+      <button class="btn-num" onclick="inputNum('9')">9</button>
+      <button class="btn-op" onclick="inputOp('/')">÷</button>
+
+      <!-- Row 3 -->
+      <button class="btn-num" onclick="inputNum('4')">4</button>
+      <button class="btn-num" onclick="inputNum('5')">5</button>
+      <button class="btn-num" onclick="inputNum('6')">6</button>
+      <button class="btn-op" onclick="inputOp('*')">×</button>
+
+      <!-- Row 4 -->
+      <button class="btn-num" onclick="inputNum('1')">1</button>
+      <button class="btn-num" onclick="inputNum('2')">2</button>
+      <button class="btn-num" onclick="inputNum('3')">3</button>
+      <button class="btn-op" onclick="inputOp('-')">−</button>
+
+      <!-- Row 5 -->
+      <button class="btn-num span2" onclick="inputNum('0')">0</button>
+      <button class="btn-num" onclick="inputDot()">.</button>
+      <button class="btn-op" onclick="inputOp('+')">+</button>
+
+      <!-- Row 6 -->
+      <button class="btn-eq span2" onclick="calculate()" style="grid-column:span 4; font-size:1.5rem;">=</button>
+    </div>
+  </div>
+
+  <div class="footer">✦ feito com carinho ✦</div>
+
+  <script>
+    let expr = '';
+    let justCalc = false;
+
+    const exprEl = document.getElementById('expr');
+    const resultEl = document.getElementById('result');
+
+    function updateDisplay() {
+      exprEl.textContent = expr
+        .replace(/\*/g, '×')
+        .replace(/\//g, '÷')
+        .replace(/-/g, '−');
+    }
+
+    function inputNum(n) {
+      if (justCalc) { expr = ''; justCalc = false; }
+      expr += n;
+      resultEl.textContent = expr.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
+      updateDisplay();
+    }
+
+    function inputDot() {
+      if (justCalc) { expr = '0'; justCalc = false; }
+      // Prevent double dot in current number
+      const parts = expr.split(/[\+\-\*\/\(\)]/);
+      const last = parts[parts.length - 1];
+      if (last.includes('.')) return;
+      if (last === '') expr += '0';
+      expr += '.';
+      updateDisplay();
+      resultEl.textContent = expr.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
+    }
+
+    function inputOp(op) {
+      if (justCalc) justCalc = false;
+      if (op === '(' || op === ')') {
+        expr += op;
+      } else {
+        // Replace trailing operator
+        expr = expr.replace(/[\+\-\*\/]$/, '') + op;
+      }
+      updateDisplay();
+      resultEl.textContent = expr.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
+    }
+
+    function clearAll() {
+      expr = '';
+      justCalc = false;
+      exprEl.textContent = '';
+      resultEl.textContent = '0';
+    }
+
+    function deleteLast() {
+      if (justCalc) { clearAll(); return; }
+      expr = expr.slice(0, -1);
+      updateDisplay();
+      resultEl.textContent = expr
+        ? expr.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−')
+        : '0';
+    }
+
+    function calculate() {
+      if (!expr) return;
+      exprEl.textContent = expr.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−') + ' =';
+      try {
+        const res = Function('"use strict"; return (' + expr + ')')();
+        if (!isFinite(res)) {
+          resultEl.textContent = 'Erro';
+          expr = '';
+        } else {
+          const rounded = parseFloat(res.toPrecision(12));
+          resultEl.textContent = rounded.toString().replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
+          expr = rounded.toString();
+        }
+      } catch {
+        resultEl.textContent = 'Erro';
+        expr = '';
+      }
+      justCalc = true;
+    }
+
+    // Ripple on all buttons
+    document.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        const ripple = document.createElement('span');
+        ripple.classList.add('ripple');
+        const rect = btn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = (e.clientX - rect.left - size/2) + 'px';
+        ripple.style.top  = (e.clientY - rect.top  - size/2) + 'px';
+        btn.appendChild(ripple);
+        ripple.addEventListener('animationend', () => ripple.remove());
+      });
+    });
+
+    // Keyboard support
+    document.addEventListener('keydown', e => {
+      if (e.key >= '0' && e.key <= '9') inputNum(e.key);
+      else if (e.key === '.') inputDot();
+      else if (['+','-','*','/'].includes(e.key)) inputOp(e.key);
+      else if (e.key === '(' || e.key === ')') inputOp(e.key);
+      else if (e.key === 'Enter' || e.key === '=') calculate();
+      else if (e.key === 'Backspace') deleteLast();
+      else if (e.key === 'Escape' || e.key === 'c' || e.key === 'C') clearAll();
+    });
+  </script>
+</body>
+</html>
